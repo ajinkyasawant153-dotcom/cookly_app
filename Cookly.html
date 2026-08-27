@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cookly — Smart Recipe & Grocery App</title>
+<style>
+:root{--green:#238b45;--green2:#35a853;--light:#eef8f0;--text:#17221a;--muted:#718078;--line:#e4e9e5;--bg:#f7f9f7;--white:#fff;--danger:#d94848}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#dfe8e1;color:var(--text)}
+.app{max-width:430px;min-height:100vh;margin:auto;background:var(--bg);position:relative;padding-bottom:76px;box-shadow:0 0 30px #0002}
+header{background:var(--white);padding:18px 18px 12px;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;font-size:21px}.brand span{color:var(--green)}
+.location{font-size:12px;color:var(--muted);margin-top:3px}.icons{display:flex;gap:10px}.iconbtn{border:0;background:#f1f5f1;border-radius:12px;width:36px;height:36px;font-size:17px}
+main{padding:16px}.page{display:none}.page.active{display:block}.title{font-size:26px;line-height:1.1;margin:7px 0}.subtitle{color:var(--muted);font-size:13px;margin-bottom:15px}
+.search{display:flex;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:15px}.search input{border:0;outline:0;flex:1;padding:9px;background:transparent;font-size:14px}.search button{background:var(--green);color:white;border:0;border-radius:10px;width:40px}
+.chips{display:flex;gap:8px;overflow:auto;padding-bottom:5px}.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 12px;font-size:12px}.chip.active{background:var(--green);color:white;border-color:var(--green)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}.section-head h3{margin:0;font-size:17px}.link{font-size:12px;color:var(--green);font-weight:700}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.quick button{border:0;background:#fff;border-radius:13px;padding:10px 5px;font-size:11px;min-height:65px}.quick b{display:block;font-size:20px;margin-bottom:4px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer}.food{height:125px;background-size:cover;background-position:center;display:flex;align-items:flex-end;justify-content:space-between;padding:8px}.badge{background:#fff;border-radius:20px;padding:5px 8px;font-size:10px}.heart{width:28px;height:28px;border:0;border-radius:50%;background:#fff}.cardbody{padding:10px}.cardbody h4{margin:0 0 5px;font-size:14px}.meta{color:var(--muted);font-size:10px}
+.recipe-hero{height:245px;border-radius:20px;background-size:cover;background-position:center;position:relative}.back{position:absolute;top:12px;left:12px;border:0;border-radius:50%;width:38px;height:38px;background:#fff;font-size:18px}.recipe-info h1{font-size:25px;margin:15px 0 7px}.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#edf7ef;color:#256b3a;border-radius:20px;padding:7px 10px;font-size:11px}.ingredients,.steps{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:15px;padding:14px}.ing{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #edf0ed;font-size:13px}.ing:last-child{border:0}.primary{width:100%;border:0;background:var(--green);color:#fff;padding:14px;border-radius:14px;font-weight:800;font-size:14px;margin-top:15px}.secondary{width:100%;border:1px solid var(--green);background:#fff;color:var(--green);padding:12px;border-radius:14px;font-weight:700;margin-top:10px}
+.list{display:flex;flex-direction:column;gap:9px}.row{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center}.thumb{width:54px;height:54px;border-radius:12px;background-size:cover;background-position:center;flex:none}.rowmain{flex:1}.rowmain b{font-size:13px}.rowmain small{display:block;color:var(--muted);margin-top:3px;font-size:11px}.qty{display:flex;align-items:center;gap:7px}.qty button{border:1px solid #d9dfda;background:#fff;border-radius:7px;width:26px;height:26px}.remove{border:0;background:none;color:var(--danger);font-size:12px}
+.totalbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:12px}.totalrow{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}.totalrow.final{font-weight:800;font-size:18px;border-top:1px solid var(--line);margin-top:7px;padding-top:12px}
+.notice{background:#eaf7ed;border-radius:14px;padding:12px;color:#246a39;font-size:12px;margin:12px 0}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100%);background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:10;padding:7px 3px 8px}.tab{border:0;background:transparent;color:#7b857f;font-size:10px;padding:5px}.tab span{display:block;font-size:19px;margin-bottom:2px}.tab.active{color:var(--green);font-weight:800}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0}.day{background:#fff;border:1px solid var(--line);border-radius:10px;text-align:center;padding:8px 2px;font-size:10px}.day.active{background:var(--green);color:white;border-color:var(--green)}
+.status{display:flex;align-items:center;justify-content:space-between;margin:25px 5px 15px}.dot{width:13px;height:13px;border-radius:50%;background:#cbd5ce}.dot.done{background:var(--green)}.line{height:3px;background:#dfe6e0;flex:1}.line.done{background:var(--green)}
+.form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px}.field{margin-bottom:12px}.field label{display:block;font-size:11px;font-weight:700;margin-bottom:5px}.field input,.field select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.empty{padding:35px 15px;text-align:center;color:var(--muted);background:#fff;border:1px dashed #cfd8d1;border-radius:16px}
+.smalltitle{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:17px 0 8px}
+
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.feature-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px;cursor:pointer}.feature-card .emoji{font-size:25px}.feature-card b{display:block;font-size:12px;margin-top:6px}.feature-card small{color:var(--muted);font-size:10px;line-height:1.3;display:block;margin-top:3px}.checkrow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px;margin-bottom:8px}.checkrow input{width:19px;height:19px;accent-color:var(--green)}.ai-box{border:2px dashed #b8d9bf;background:#f3fbf4;border-radius:18px;padding:22px;text-align:center}.preview{width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-top:12px;display:none}.filter-buttons{display:flex;gap:8px;flex-wrap:wrap}.filter-buttons button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:9px 12px;font-size:12px}.filter-buttons button.active{background:var(--green);color:#fff}.slider{width:100%;accent-color:var(--green)}.big-number{text-align:center;font-size:40px;font-weight:800;color:var(--green);margin:12px}.family-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.family-item{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px}.family-item b{display:block}.family-item small{color:var(--muted)}.urlbox{display:flex;gap:7px}.urlbox input{flex:1;padding:11px;border:1px solid var(--line);border-radius:10px}.urlbox button{border:0;background:var(--green);color:#fff;border-radius:10px;padding:0 13px;font-weight:700}.feature-header{display:flex;align-items:center;gap:8px}.backmini{border:0;background:#edf3ee;border-radius:10px;width:34px;height:34px}.pack{display:inline-block;background:#eef8f0;color:#246a39;border-radius:9px;padding:5px 7px;font-size:10px;margin-top:5px}
+
+/* Grocery-first home + requested recipe enhancements */
+.grocery-banner{background:linear-gradient(135deg,#eef8f0,#dff1e3);border-radius:16px;padding:15px;margin-bottom:15px;display:flex;align-items:center;justify-content:space-between;overflow:hidden}.grocery-banner b{font-size:17px}.grocery-banner small{display:block;color:var(--muted);margin:5px 0 10px}.shopbtn{border:0;background:var(--green);color:#fff;border-radius:9px;padding:9px 13px;font-weight:800;font-size:12px}.banner-emoji{font-size:52px}.grocery-cats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.grocery-cat{border:0;background:#fff;border:1px solid var(--line);border-radius:13px;padding:9px 4px;font-size:10px;min-height:73px}.grocery-cat span{display:block;font-size:25px;margin-bottom:5px}.product-scroll{display:flex;gap:8px;overflow:auto;padding-bottom:4px}.product-card{min-width:92px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:8px}.product-img{height:62px;border-radius:9px;background:#f4f6f4;display:flex;align-items:center;justify-content:center;font-size:36px}.product-card b{display:block;font-size:11px;margin-top:6px}.product-card small{display:block;color:var(--muted);font-size:9px;margin-top:3px}.product-card button{width:100%;margin-top:7px;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:7px;padding:5px;font-size:10px;font-weight:700}.recipes-cta{background:#edf7ef;border:1px solid #d4e9d8;border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}.recipes-cta b{font-size:15px}.recipes-cta small{display:block;color:var(--muted);margin-top:3px}.recipes-cta button{border:0;background:var(--green);color:#fff;border-radius:10px;padding:9px 12px;font-weight:800}.recipe-filterbar{display:flex;gap:7px;overflow:auto;padding-bottom:5px}.recipe-filterbar button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 11px;font-size:11px}.recipe-filterbar button.active{background:var(--green);color:#fff;border-color:var(--green)}.smart-feature-wrap{margin-top:2px}.smart-feature-title{font-size:12px;font-weight:800;color:var(--muted);margin:5px 0 7px}.smart-featurebar{margin-bottom:2px}.smart-featurebar button{font-size:11px;padding:8px 11px}.cuisine-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cuisine-btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;font-size:10px}.cuisine-btn span{display:block;font-size:20px;margin-bottom:3px}.dark-toggle{font-size:17px}.manual-box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}.manual-add{display:flex;gap:7px}.manual-add input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px}.manual-add button{border:0;background:var(--green);color:#fff;border-radius:10px;padding:0 13px;font-weight:800}.manual-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.manual-tag{background:#edf7ef;color:#246a39;border-radius:20px;padding:7px 10px;font-size:11px}.serving-control{display:flex;align-items:center;gap:8px;margin:10px 0}.serving-control button{border:1px solid #d9dfda;background:#fff;border-radius:8px;width:30px;height:30px}.serving-control span{min-width:72px;text-align:center;font-weight:800}.dark{--green:#55bd6e;--green2:#6bd481;--light:#162019;--text:#eef5ef;--muted:#9aa89e;--line:#2d3830;--bg:#101511;--white:#171d18;--danger:#ff7373}.dark body{background:#080b09}.dark .grocery-banner{background:#18251b}.dark .grocery-cat,.dark .product-card,.dark .recipes-cta,.dark .manual-box,.dark .recipe-filterbar button,.dark .cuisine-btn,.dark .product-card button,.dark .recipe-filterbar button,.dark .secondary,.dark .serving-control button{background:#171d18;color:var(--text)}.dark .iconbtn,.dark .quick button,.dark .card,.dark .row,.dark .form,.dark .ingredients,.dark .steps,.dark .totalbox,.dark .notice,.dark .chip{background:#171d18;color:var(--text)}.dark .tabs{background:#171d18}.dark .search input,.dark .field input,.dark .field select,.dark .urlbox input,.dark .manual-add input{color:var(--text)}
+</style>
+
+<style id="ui-polish">
+/* UI-only polish: no functionality or content changes */
+:root{
+  --green:#238b45;
+  --green2:#35a853;
+  --light:#eef8f0;
+  --text:#17221a;
+  --muted:#718078;
+  --line:#e1e8e2;
+  --bg:#f5f8f5;
+  --white:#fff;
+}
+body{
+  background:linear-gradient(135deg,#dce7df 0%,#edf3ee 100%);
+}
+.app{
+  box-shadow:0 12px 45px rgba(23,34,26,.13);
+}
+header{
+  padding:16px 18px 13px;
+  box-shadow:0 2px 12px rgba(23,34,26,.04);
+}
+.brand{
+  font-size:22px;
+  letter-spacing:-.4px;
+}
+.location{
+  font-size:11px;
+}
+.iconbtn{
+  width:38px;
+  height:38px;
+  border:1px solid #e5ebe6;
+  box-shadow:0 2px 7px rgba(23,34,26,.05);
+  transition:transform .15s ease,background .15s ease;
+}
+.iconbtn:active,
+.shopbtn:active,
+.primary:active,
+.secondary:active,
+.grocery-cat:active,
+.product-card button:active,
+.recipe-filterbar button:active,
+.cuisine-btn:active,
+.feature-card:active{
+  transform:scale(.97);
+}
+main{
+  padding:18px 16px 20px;
+}
+.title{
+  font-weight:800;
+  letter-spacing:-.5px;
+}
+.subtitle{
+  line-height:1.45;
+}
+.search{
+  border-radius:16px;
+  padding:5px 6px;
+  box-shadow:0 3px 14px rgba(23,34,26,.045);
+}
+.search:focus-within{
+  border-color:#a8cdb1;
+  box-shadow:0 0 0 3px rgba(35,139,69,.08);
+}
+.search input{
+  font-size:13px;
+}
+.search button{
+  height:38px;
+  border-radius:12px;
+}
+.section-head{
+  margin:22px 0 11px;
+}
+.section-head h3{
+  font-size:16px;
+  letter-spacing:-.2px;
+}
+.link{
+  padding:5px 2px;
+}
+.grocery-banner{
+  border:1px solid #d7e9da;
+  box-shadow:0 5px 16px rgba(35,139,69,.07);
+  min-height:116px;
+}
+.grocery-banner b{
+  font-size:16px;
+}
+.shopbtn{
+  box-shadow:0 4px 10px rgba(35,139,69,.18);
+}
+.banner-emoji{
+  filter:drop-shadow(0 5px 7px rgba(0,0,0,.08));
+}
+.grocery-cats{
+  gap:10px;
+}
+.grocery-cat{
+  border-color:#e4eae5;
+  box-shadow:0 3px 10px rgba(23,34,26,.035);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.grocery-cat:hover,
+.product-card:hover,
+.card:hover,
+.feature-card:hover,
+.row:hover{
+  box-shadow:0 6px 18px rgba(23,34,26,.08);
+}
+.grocery-cat span{
+  font-size:27px;
+}
+.product-scroll{
+  gap:10px;
+  scrollbar-width:none;
+}
+.product-scroll::-webkit-scrollbar,
+.chips::-webkit-scrollbar,
+.recipe-filterbar::-webkit-scrollbar{
+  display:none;
+}
+.product-card{
+  min-width:104px;
+  border-color:#e4eae5;
+  box-shadow:0 3px 10px rgba(23,34,26,.035);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.product-img{
+  height:68px;
+  background:#f7f9f7;
+}
+.product-card b{
+  font-size:11px;
+}
+.product-card button{
+  background:#f4faf5;
+  font-weight:800;
+}
+.recipes-cta{
+  margin-top:20px;
+  border-color:#d5e8d8;
+  box-shadow:0 5px 16px rgba(35,139,69,.06);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.recipes-cta:hover{
+  box-shadow:0 7px 20px rgba(35,139,69,.1);
+}
+.recipes-cta button{
+  box-shadow:0 4px 10px rgba(35,139,69,.16);
+}
+.recipe-filterbar{
+  gap:8px;
+  padding:2px 1px 8px;
+}
+.recipe-filterbar button{
+  box-shadow:0 2px 7px rgba(23,34,26,.025);
+  transition:all .15s ease;
+}
+.recipe-filterbar button.active{
+  box-shadow:0 4px 10px rgba(35,139,69,.14);
+}
+.smart-feature-wrap{
+  background:#f0f7f1;
+  border:1px solid #dceadf;
+  border-radius:16px;
+  padding:10px 11px 5px;
+  margin-top:5px;
+}
+.smart-feature-title{
+  margin:1px 1px 5px;
+  color:#4e6856;
+  font-size:11px;
+  letter-spacing:.06em;
+}
+.smart-featurebar{
+  padding-bottom:7px;
+}
+.cards{
+  gap:11px;
+}
+.card{
+  border-color:#e2e9e3;
+  box-shadow:0 3px 12px rgba(23,34,26,.045);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.card:hover{
+  transform:translateY(-2px);
+}
+.food{
+  height:132px;
+}
+.cardbody{
+  padding:11px;
+}
+.cardbody h4{
+  font-size:13px;
+}
+.badge{
+  box-shadow:0 2px 6px rgba(0,0,0,.08);
+}
+.heart{
+  box-shadow:0 2px 7px rgba(0,0,0,.08);
+}
+.feature-card{
+  border-color:#e2e9e3;
+  box-shadow:0 3px 10px rgba(23,34,26,.04);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.row{
+  border-color:#e2e9e3;
+  box-shadow:0 2px 8px rgba(23,34,26,.025);
+  transition:box-shadow .15s ease;
+}
+.thumb{
+  box-shadow:inset 0 0 0 1px rgba(23,34,26,.05);
+}
+.notice{
+  border:1px solid #d9ebdc;
+}
+.primary{
+  box-shadow:0 5px 13px rgba(35,139,69,.16);
+}
+.secondary{
+  background:#fff;
+}
+.tabs{
+  padding:8px 4px 9px;
+  box-shadow:0 -5px 18px rgba(23,34,26,.07);
+}
+.tab{
+  border-radius:12px;
+  transition:background .15s ease,color .15s ease;
+}
+.tab.active{
+  background:#eef8f0;
+}
+.page{
+  animation:pageIn .18s ease;
+}
+@keyframes pageIn{
+  from{opacity:.75;transform:translateY(3px)}
+  to{opacity:1;transform:translateY(0)}
+}
+</style>
+
+
+<style id="dark-mode-fix">
+/* Dark-mode visibility and surface fixes only */
+html.dark, html.dark body{background:#080b09;color:#eef5ef;}
+html.dark .app{background:#101511;color:#eef5ef;}
+html.dark header{background:#171d18;border-color:#2d3830;color:#eef5ef;}
+html.dark main{background:#101511;color:#eef5ef;}
+html.dark .title, html.dark h1, html.dark h2, html.dark h3, html.dark h4, html.dark b, html.dark label{color:#eef5ef;}
+html.dark .subtitle, html.dark .location, html.dark .meta, html.dark small{color:#9aa89e;}
+html.dark .search{background:#171d18;border-color:#2d3830;}
+html.dark .search input{color:#eef5ef;background:transparent;}
+html.dark .search input::placeholder, html.dark input::placeholder{color:#78857b;}
+html.dark .grocery-banner{background:linear-gradient(135deg,#18251b,#152019);border-color:#2d4431;}
+html.dark .grocery-cat, html.dark .product-card, html.dark .card, html.dark .row,
+html.dark .form, html.dark .ingredients, html.dark .steps, html.dark .totalbox,
+html.dark .manual-box, html.dark .family-item, html.dark .ai-box, html.dark .empty,
+html.dark .recipes-cta, html.dark .feature-card, html.dark .checkrow{
+  background:#171d18;color:#eef5ef;border-color:#2d3830;
+}
+html.dark .grocery-cat, html.dark .product-card, html.dark .card, html.dark .row{color:#eef5ef;}
+html.dark .grocery-cat span, html.dark .grocery-cat, html.dark .product-card b, html.dark .product-card small,
+html.dark .cardbody h4, html.dark .rowmain b, html.dark .ing, html.dark .ing span, html.dark .ing b,
+html.dark .recipe-info h1, html.dark .recipe-info p, html.dark .ingredients h3, html.dark .steps h3{color:#eef5ef;}
+html.dark .product-card small, html.dark .rowmain small, html.dark .meta{color:#9aa89e;}
+html.dark .product-img{background:#202821;}
+html.dark .chips .chip, html.dark .chip, html.dark .recipe-filterbar button, html.dark .filter-buttons button,
+html.dark .cuisine-btn, html.dark .secondary, html.dark .serving-control button{
+  background:#171d18;color:#eef5ef;border-color:#354238;
+}
+html.dark .chip.active, html.dark .recipe-filterbar button.active, html.dark .filter-buttons button.active{
+  background:#238b45;color:#fff;border-color:#238b45;
+}
+html.dark .ingredients .ing{border-bottom-color:#2d3830;}
+html.dark .stat{background:#1d3022;color:#8ed39a;}
+html.dark .notice{background:#18281b;color:#9ee0aa;border-color:#2d4431;}
+html.dark .back, html.dark .backmini, html.dark .iconbtn{background:#202821;color:#eef5ef;border-color:#354238;}
+html.dark .heart{background:#202821;color:#eef5ef;}
+html.dark .qty button{background:#202821;color:#eef5ef;border-color:#354238;}
+html.dark .field input, html.dark .field select, html.dark .urlbox input, html.dark .manual-add input{
+  background:#101511;color:#eef5ef;border-color:#354238;
+}
+html.dark .tabs{background:#171d18;border-color:#2d3830;}
+html.dark .tab{color:#9aa89e;}
+html.dark .tab.active{color:#55bd6e;background:#1d3022;}
+html.dark .manual-tag, html.dark .pack{background:#1d3022;color:#9ee0aa;}
+html.dark .recipe-hero{box-shadow:0 6px 20px rgba(0,0,0,.25);}
+</style>
+
+
+<style id="dark-recipe-badge-fix">
+/* Dark-mode visibility fix for recipe time + Veg/Non-Veg badges only */
+body.dark .food .badge,
+body.dark .food .badge *,
+.dark .food .badge,
+.dark .food .badge *{
+  color:#17221a !important;
+  background:#ffffff !important;
+  opacity:1 !important;
+  text-shadow:none !important;
+  font-weight:700 !important;
+}
+body.dark .food .badge{
+  border:1px solid #dce5de !important;
+}
+body.dark .food .badge:first-child{
+  color:#238b45 !important;
+}
+</style>
+
+
+<style id="dark-add-button-fix">
+/* Dark-mode visibility fix for grocery Add buttons only */
+body.dark .product-card button,
+.dark .product-card button{
+  color:#ffffff !important;
+  background:#17221a !important;
+  border:1px solid #35a853 !important;
+  font-weight:800 !important;
+  text-shadow:none !important;
+  opacity:1 !important;
+}
+body.dark .product-card button:hover,
+.dark .product-card button:hover{
+  background:#238b45 !important;
+  color:#ffffff !important;
+}
+</style>
+
+
+<style id="beautify-ui-only">
+/* =========================================================
+   COOKLY VISUAL POLISH
+   UI styling only — no functionality/content changes.
+   ========================================================= */
+
+:root{
+  --green:#238b45;
+  --green2:#35a853;
+  --green-soft:#edf8ef;
+  --green-border:#d8eadc;
+  --text:#17221a;
+  --muted:#718078;
+  --line:#e1e9e2;
+  --bg:#f6f9f6;
+  --white:#fff;
+}
+
+body{
+  background:
+    radial-gradient(circle at 15% 10%,rgba(53,168,83,.10),transparent 28%),
+    linear-gradient(135deg,#dce7df,#eef4ef);
+}
+
+.app{
+  border-radius:0;
+  overflow:hidden;
+  box-shadow:0 14px 45px rgba(23,34,26,.14);
+}
+
+/* Header */
+header{
+  padding:15px 18px 12px;
+  background:rgba(255,255,255,.97);
+  box-shadow:0 2px 14px rgba(23,34,26,.055);
+}
+
+.brand{
+  font-size:22px;
+  letter-spacing:-.55px;
+}
+
+.location{
+  margin-top:4px;
+  font-size:11px;
+}
+
+.icons{
+  gap:8px;
+}
+
+.iconbtn{
+  border:1px solid #e2e9e3;
+  box-shadow:0 3px 9px rgba(23,34,26,.06);
+  transition:transform .16s ease,box-shadow .16s ease;
+}
+
+.iconbtn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 5px 13px rgba(23,34,26,.10);
+}
+
+/* General spacing / typography */
+main{
+  padding:18px 16px 22px;
+}
+
+.title{
+  font-weight:850;
+  letter-spacing:-.65px;
+}
+
+.subtitle{
+  line-height:1.45;
+}
+
+.section-head{
+  margin:21px 0 11px;
+}
+
+.section-head h3{
+  letter-spacing:-.2px;
+}
+
+.link{
+  padding:4px 2px;
+}
+
+/* Search */
+.search{
+  border-radius:16px;
+  border-color:#dfe7e1;
+  box-shadow:0 3px 14px rgba(23,34,26,.045);
+  transition:box-shadow .16s ease,border-color .16s ease;
+}
+
+.search:focus-within{
+  border-color:#9bc7a5;
+  box-shadow:0 0 0 3px rgba(35,139,69,.09),0 5px 16px rgba(23,34,26,.055);
+}
+
+.search button{
+  box-shadow:0 3px 8px rgba(35,139,69,.16);
+}
+
+/* Chips / filters */
+.chips{
+  scrollbar-width:none;
+}
+
+.chips::-webkit-scrollbar{
+  display:none;
+}
+
+.chip{
+  border-color:#dfe7e1;
+  box-shadow:0 2px 7px rgba(23,34,26,.025);
+  transition:transform .14s ease,box-shadow .14s ease,background .14s ease;
+}
+
+.chip:hover{
+  transform:translateY(-1px);
+  box-shadow:0 4px 10px rgba(23,34,26,.06);
+}
+
+.chip.active{
+  box-shadow:0 4px 10px rgba(35,139,69,.14);
+}
+
+/* Grocery category cards */
+.grocery-cats{
+  gap:10px;
+}
+
+.grocery-cat{
+  border-color:#e0e8e1;
+  box-shadow:0 3px 10px rgba(23,34,26,.045);
+  transition:transform .16s ease,box-shadow .16s ease;
+}
+
+.grocery-cat:hover{
+  transform:translateY(-2px);
+  box-shadow:0 7px 16px rgba(23,34,26,.09);
+}
+
+.grocery-cat span{
+  filter:drop-shadow(0 3px 5px rgba(0,0,0,.07));
+}
+
+/* Grocery products */
+.product-scroll{
+  gap:10px;
+  scrollbar-width:none;
+}
+
+.product-scroll::-webkit-scrollbar{
+  display:none;
+}
+
+.product-card{
+  border-color:#dfe7e1;
+  box-shadow:0 3px 11px rgba(23,34,26,.045);
+  transition:transform .16s ease,box-shadow .16s ease;
+}
+
+.product-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 7px 17px rgba(23,34,26,.09);
+}
+
+.product-img{
+  background:#f4f8f4;
+}
+
+.product-card button{
+  transition:background .15s ease,color .15s ease,transform .15s ease;
+}
+
+.product-card button:hover{
+  background:var(--green);
+  color:#fff;
+}
+
+/* Recipe cards */
+.cards{
+  gap:11px;
+}
+
+.card{
+  border-color:#dfe7e1;
+  box-shadow:0 3px 12px rgba(23,34,26,.05);
+  transition:transform .16s ease,box-shadow .16s ease;
+}
+
+.card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 19px rgba(23,34,26,.10);
+}
+
+.food{
+  height:132px;
+}
+
+.badge{
+  box-shadow:0 2px 7px rgba(0,0,0,.09);
+}
+
+.heart{
+  box-shadow:0 2px 7px rgba(0,0,0,.09);
+  transition:transform .15s ease;
+}
+
+.heart:hover{
+  transform:scale(1.05);
+}
+
+/* Feature cards */
+.feature-grid{
+  gap:10px;
+}
+
+.feature-card{
+  border-color:#dfe7e1;
+  box-shadow:0 3px 10px rgba(23,34,26,.045);
+  transition:transform .16s ease,box-shadow .16s ease;
+}
+
+.feature-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 7px 16px rgba(23,34,26,.09);
+}
+
+/* Generic list rows */
+.list{
+  gap:10px;
+}
+
+.row{
+  border-color:#dfe7e1;
+  box-shadow:0 2px 8px rgba(23,34,26,.035);
+  transition:transform .14s ease,box-shadow .14s ease;
+}
+
+.row:hover{
+  box-shadow:0 6px 15px rgba(23,34,26,.075);
+}
+
+.thumb{
+  box-shadow:inset 0 0 0 1px rgba(23,34,26,.045);
+}
+
+/* Recipe detail */
+.recipe-hero{
+  box-shadow:0 7px 20px rgba(23,34,26,.10);
+}
+
+.stat{
+  box-shadow:0 2px 7px rgba(35,139,69,.055);
+}
+
+.ingredients,
+.steps,
+.form,
+.totalbox{
+  border-color:#dfe7e1;
+  box-shadow:0 4px 14px rgba(23,34,26,.045);
+}
+
+.ing{
+  padding:11px 0;
+}
+
+/* Notices / buttons */
+.notice{
+  border:1px solid var(--green-border);
+  box-shadow:0 3px 10px rgba(35,139,69,.045);
+}
+
+.primary{
+  box-shadow:0 5px 13px rgba(35,139,69,.18);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+
+.primary:hover{
+  transform:translateY(-1px);
+  box-shadow:0 7px 16px rgba(35,139,69,.23);
+}
+
+.secondary{
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+
+.secondary:hover{
+  transform:translateY(-1px);
+  box-shadow:0 4px 11px rgba(35,139,69,.08);
+}
+
+/* Bottom navigation */
+.tabs{
+  padding:8px 4px 9px;
+  box-shadow:0 -5px 18px rgba(23,34,26,.075);
+  backdrop-filter:blur(8px);
+}
+
+.tab{
+  border-radius:12px;
+  transition:background .15s ease,color .15s ease,transform .15s ease;
+}
+
+.tab.active{
+  background:var(--green-soft);
+}
+
+.tab:hover{
+  transform:translateY(-1px);
+}
+
+/* Forms */
+.field input,
+.field select,
+.urlbox input{
+  border-color:#dfe7e1;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+
+.field input:focus,
+.field select:focus,
+.urlbox input:focus{
+  outline:none;
+  border-color:#9bc7a5;
+  box-shadow:0 0 0 3px rgba(35,139,69,.08);
+}
+
+/* Small interaction polish */
+.back,
+.backmini{
+  box-shadow:0 3px 9px rgba(23,34,26,.07);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+
+.back:hover,
+.backmini:hover{
+  transform:translateY(-1px);
+  box-shadow:0 5px 12px rgba(23,34,26,.10);
+}
+
+.empty{
+  box-shadow:0 3px 10px rgba(23,34,26,.03);
+}
+
+.page{
+  animation:polishedPageIn .18s ease;
+}
+
+@keyframes polishedPageIn{
+  from{opacity:.78;transform:translateY(3px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* Keep dark mode visually consistent while preserving its existing behavior */
+body.dark{
+  background:
+    radial-gradient(circle at 15% 10%,rgba(53,168,83,.07),transparent 28%),
+    #07100b;
+}
+
+body.dark header{
+  background:rgba(12,21,15,.97);
+  box-shadow:0 2px 14px rgba(0,0,0,.22);
+}
+
+body.dark .search,
+body.dark .card,
+body.dark .product-card,
+body.dark .grocery-cat,
+body.dark .feature-card,
+body.dark .row,
+body.dark .ingredients,
+body.dark .steps,
+body.dark .form,
+body.dark .totalbox{
+  box-shadow:0 4px 14px rgba(0,0,0,.20);
+}
+</style>
+
+
+<style id="delivery-image-only">
+.grocery-banner .banner-emoji{
+  width:118px;
+  height:105px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+}
+.grocery-banner .banner-emoji img{
+  width:112px;
+  height:112px;
+  object-fit:contain;
+  display:block;
+  filter:drop-shadow(0 6px 8px rgba(0,0,0,.10));
+}
+body.dark .grocery-banner .banner-emoji img{
+  filter:drop-shadow(0 6px 8px rgba(0,0,0,.28));
+}
+</style>
+
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="top">
+    <div><div class="brand">Cook<span>ly</span> 🍳</div><div class="location">📍 Home · Mumbai</div></div>
+    <div class="icons"><button class="iconbtn" onclick="showPage('orders')">🔔</button><button class="iconbtn dark-toggle" id="themeToggle" onclick="toggleTheme()">☀️</button><button class="iconbtn" onclick="showPage('cart')">🛒 <span id="cartCount">0</span></button></div>
+  </div>
+</header>
+
+<main>
+<section id="home" class="page active">
+  <div class="search"><input id="grocerySearch" placeholder="Search for products..." oninput="renderGroceryProducts()"><button onclick="renderGroceryProducts()">⌕</button></div>
+  <div class="grocery-banner"><div><b>Groceries in 10 minutes</b><small>Free delivery on orders above ₹199</small><button class="shopbtn" onclick="alert('Shop now')">Shop Now →</button></div><div class="banner-emoji"><img src="https://cdn-icons-png.flaticon.com/512/4310/4310140.png" alt="Grocery delivery"></div></div>
+  <div class="section-head"><h3>Shop by category</h3><span class="link">View all</span></div>
+  <div class="grocery-cats" id="groceryCategories"></div>
+  <div class="section-head"><h3>Bestsellers</h3><span class="link">See all ›</span></div>
+  <div class="product-scroll" id="groceryProducts"></div>
+  <div class="section-head"><h3>Fruits & Vegetables</h3><span class="link">See all ›</span></div>
+  <div class="product-scroll" id="fruitProducts"></div>
+
+
+  <div class="recipes-cta" onclick="showPage('search')"><div><b>🍳 Recipes</b><small>Discover recipes and turn ingredients into a smart grocery cart.</small></div><button>Explore →</button></div>
+</section>
+
+<section id="search" class="page">
+  <div class="title">Recipes</div>
+  <div class="subtitle">Find something delicious to cook today.</div>
+  <div class="search"><input id="searchInput" placeholder="Search recipes, cuisines..." oninput="renderSearch()"><button>⌕</button></div>
+  <div class="recipe-filterbar" id="recipeFilters"></div>
+  <div class="smart-feature-wrap"><div class="smart-feature-title">SmartCook</div><div class="recipe-filterbar smart-featurebar">
+    <button onclick="showPage('fridge')">📸 Scan My Fridge</button>
+    <button onclick="showPage('time')">⏱️ 15 Min</button>
+    <button onclick="showPage('health')">🥗 Health Filters</button>
+    <button onclick="showPage('family')">👨‍👩‍👧 Family Mode</button>
+    <button onclick="showPage('smartcart')">🛒 Smart Cart</button>
+    <button onclick="showPage('reels')">📲 Reel → Cart</button>
+  </div></div>
+  <div class="section-head"><h3>Popular Recipes</h3><span class="link">View all ›</span></div>
+  <div class="cards" id="searchRecipes"></div>
+  <div class="section-head"><h3>Quick & Easy</h3><span class="link">View all ›</span></div>
+  <div class="cards" id="quickRecipes"></div>
+  <div class="section-head"><h3>By Cuisine</h3></div>
+  <div class="cuisine-grid" id="cuisineGrid"></div>
+  <div class="recipes-cta" style="margin-top:14px" onclick="showPage('fridge')"><button>Scan My Fridge</button></div>
+</section>
+
+<section id="recipe" class="page">
+  <div id="recipeContent"></div>
+</section>
+
+<section id="addcart" class="page">
+  <div class="title">Ingredients for your recipe</div><div class="subtitle">We found what you need and what you already have.</div>
+  <div id="ingredientCompare"></div>
+</section>
+
+<section id="cart" class="page">
+  <div class="title">My Cart <span id="cartItemsTitle"></span></div><div class="subtitle">Delivering to <b style="color:var(--green)">Home · Mumbai</b></div>
+  <div id="cartList"></div>
+  <div id="cartSummary"></div>
+</section>
+
+<section id="cook" class="page">
+  <div class="title">Cook with what you have</div><div class="subtitle">Recipes matched to your available pantry ingredients.</div>
+  <div class="smalltitle">Your available ingredients</div>
+  <div class="chips" id="pantryChips"></div>
+  <div class="section-head"><h3>Recipes you can make</h3></div>
+  <div class="list" id="cookList"></div>
+</section>
+
+<section id="pantry" class="page">
+  <div class="title">My Kitchen</div><div class="subtitle">Track expiry & never run out of essentials.</div>
+  <div class="chips"><button class="chip active">ALL</button><button class="chip">PANTRY</button><button class="chip">FRIDGE</button></div>
+  <div class="section-head"><h3>Expiring Soon</h3></div><div class="list" id="expiringList"></div>
+  <div class="section-head"><h3>All Ingredients</h3><button class="link" onclick="openPantryForm()">+ Add</button></div>
+  <div class="list" id="pantryList"></div>
+  <div id="pantryForm"></div>
+</section>
+
+<section id="meal" class="page">
+  <div class="title">Meal Planner</div><div class="subtitle">Plan your meals for the week & we'll handle the rest.</div>
+  <div class="calendar" id="calendar"></div>
+  <div class="section-head"><h3>Today's Plan</h3><button class="link" onclick="openMealForm()">+ Add Meal</button></div>
+  <div class="list" id="mealList"></div>
+  <div class="notice" id="mealMissing"></div>
+  <button class="primary" onclick="addMealIngredients()">Add missing ingredients to cart</button>
+  <div id="mealForm"></div>
+</section>
+
+<section id="orders" class="page">
+  <div class="title">Order Tracking</div><div class="subtitle">Track your latest grocery order.</div>
+  <div class="row"><div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:28px;background:#eef8f0">🛵</div><div class="rowmain"><b>Order #BLK12345678</b><small>Estimated arrival: <b id="eta">8 mins</b></small></div><span style="color:var(--green);font-size:12px">View</span></div>
+  <div class="status"><div style="text-align:center"><div class="dot done"></div><small>Confirmed</small></div><div class="line done"></div><div style="text-align:center"><div class="dot done"></div><small>Packed</small></div><div class="line done"></div><div style="text-align:center"><div class="dot done"></div><small>On the way</small></div><div class="line"></div><div style="text-align:center"><div class="dot"></div><small>Delivered</small></div></div>
+  <div class="form"><div class="field"><label>DELIVERY PARTNER</label><div style="font-weight:700">Rahul Kumar</div></div><button class="secondary" onclick="alert('Calling delivery partner…')">📞 Call Rahul</button><button class="secondary" onclick="alert('Chat opened')">💬 Chat</button></div>
+  <div class="section-head"><h3>Rate your experience</h3></div><div style="font-size:30px;letter-spacing:5px">☆ ☆ ☆ ☆ ☆</div>
+</section>
+
+<section id="profile" class="page">
+  <div class="title">Profile</div><div class="subtitle">Your preferences</div>
+  <div class="form">
+    <div class="field"><label>NAME</label><input value="Ajinkya"></div>
+    <div class="field"><label>EMAIL</label><input value="ajinkya@example.com"></div>
+    <div class="field"><label>DIET</label><select><option>Vegetarian</option><option>Non-vegetarian</option></select></div>
+    <div class="field"><label>BUDGET</label><select><option>Under ₹200</option><option>Under ₹500</option></select></div>
+    <button class="primary" onclick="alert('Profile saved!')">Save Preferences</button>
+  </div>
+</section>
+</main>
+
+<section id="fridge" class="page"><div class="feature-header"><button class="backmini" onclick="showPage('search')">‹</button><div><div class="title" style="margin:0">Scan your fridge</div><div class="subtitle" style="margin:2px 0 0">Find recipes using ingredients you already have.</div></div></div><div class="ai-box"><div style="font-size:42px">📸</div><b>Take or upload a fridge photo</b><div style="font-size:11px;color:var(--muted);margin-top:5px">Prototype mode: AI detection is simulated after upload.</div><input id="fridgePhoto" type="file" accept="image/*" onchange="scanFridge(this)"><img id="fridgePreview" class="preview"></div><div id="fridgeResult" style="margin-top:14px"></div><div class="manual-box"><b>Add ingredients without scanning</b><div style="font-size:11px;color:var(--muted);margin:4px 0 10px">Already know what you have? Add items manually.</div><div class="manual-add"><input id="manualIngredient" placeholder="e.g. Potato"><button onclick="addManualIngredient()">Add</button></div><div class="manual-tags" id="manualIngredients"></div><button class="primary" onclick="findRecipesFromManual()">Find recipes with these ingredients</button></div></section><section id="time" class="page"><div class="feature-header"><button class="backmini" onclick="showPage('home')">‹</button><div><div class="title" style="margin:0">I have limited time</div><div class="subtitle" style="margin:2px 0 0">Filter recipes by cooking time.</div></div></div><div class="form"><div class="big-number"><span id="timeValue">15</span> min</div><input id="timeSlider" class="slider" type="range" min="10" max="60" step="5" value="15" oninput="renderTimeRecipes()"></div><div class="section-head"><h3>Recipes you can finish in time</h3></div><div class="list" id="timeResults"></div></section><section id="health" class="page"><div class="feature-header"><button class="backmini" onclick="showPage('home')">‹</button><div><div class="title" style="margin:0">Health-based recipes</div><div class="subtitle" style="margin:2px 0 0">Choose food preferences.</div></div></div><div class="filter-buttons" id="healthButtons"><button class="active" onclick="setHealth('All',this)">All</button><button onclick="setHealth('High Protein',this)">High protein</button><button onclick="setHealth('Low Calorie',this)">Low calorie</button><button onclick="setHealth('Vegetarian',this)">Vegetarian</button><button onclick="setHealth('Vegan',this)">Vegan</button><button onclick="setHealth('High Fibre',this)">High fibre</button><button onclick="setHealth('Low Sugar',this)">Low sugar</button><button onclick="setHealth('Jain',this)">Jain</button><button onclick="setHealth('Gluten-free',this)">Gluten-free</button></div><div class="section-head"><h3>Recommended for you</h3></div><div class="list" id="healthResults"></div></section><section id="family" class="page"><div class="feature-header"><button class="backmini" onclick="showPage('home')">‹</button><div><div class="title" style="margin:0">Family Mode</div><div class="subtitle" style="margin:2px 0 0">Automatically scale ingredients.</div></div></div><div class="form"><div class="field"><label>RECIPE</label><select id="familyRecipe" onchange="renderFamily()"></select></div><div class="field"><label>NUMBER OF PEOPLE</label><input id="familyPeople" type="number" min="1" max="20" value="5" oninput="renderFamily()"></div></div><div class="section-head"><h3>Adjusted ingredients</h3></div><div class="family-grid" id="familyResults"></div><button class="primary" onclick="familyAddToCart()">Add adjusted ingredients to cart</button></section><section id="smartcart" class="page"><div class="feature-header"><button class="backmini" onclick="showPage('home')">‹</button><div><div class="title" style="margin:0">Smart Cart</div><div class="subtitle" style="margin:2px 0 0">Recommend the smallest sensible pack.</div></div></div><div class="notice">Example: Need 100ml cream → recommended pack: 200ml for ₹45.</div><div class="list" id="smartCartResults"></div></section><section id="reels" class="page"><div class="feature-header"><button class="backmini" onclick="showPage('home')">‹</button><div><div class="title" style="margin:0">Instagram / Reels → Recipe → Cart</div><div class="subtitle" style="margin:2px 0 0">Paste a Reel link and convert it to groceries.</div></div></div><div class="form"><div class="urlbox"><input id="reelUrl" placeholder="Paste Instagram / Reel URL"><button onclick="extractReel()">Go</button></div><div style="font-size:10px;color:var(--muted);margin-top:8px">Prototype mode: recipe extraction is simulated.</div></div><div id="reelResult" style="margin-top:14px"></div></section><nav class="tabs">
+ <button class="tab active" data-page="home" onclick="showPage('home')"><span>⌂</span>Home</button>
+ <button class="tab" data-page="search" onclick="showPage('search')"><span>🍳</span>Recipes</button>
+ <button class="tab" data-page="cook" onclick="showPage('cook')"><span>🍳</span>Cook</button>
+ <button class="tab" data-page="pantry" onclick="showPage('pantry')"><span>🧺</span>My Kitchen</button>
+ <button class="tab" data-page="profile" onclick="showPage('profile')"><span>♙</span>Profile</button>
+</nav>
+</div>
+
+<script>
+const imgs=[
+"https://commons.wikimedia.org/wiki/Special:FilePath/Paneer_Butter_Masala_2.jpg?width=900",
+"https://commons.wikimedia.org/wiki/Special:FilePath/Vegetable_fried_rice.jpg?width=900",
+"https://commons.wikimedia.org/wiki/Special:FilePath/Kadai_Paneer-Delhi-12.jpg?width=900",
+"https://commons.wikimedia.org/wiki/Special:FilePath/Paneer_Bhurji.jpg?width=900",
+"https://commons.wikimedia.org/wiki/Special:FilePath/Fresh_vegetable_salad.jpg?width=900",
+"https://commons.wikimedia.org/wiki/Special:FilePath/Dal_Tadka-Delhi.jpg?width=900",
+"https://commons.wikimedia.org/wiki/Special:FilePath/ButterChicken.jpg?width=900",
+"https://commons.wikimedia.org/wiki/Special:FilePath/Chicken-biryani-recipe.jpg?width=900",
+"https://commons.wikimedia.org/wiki/Special:FilePath/Chicken_Tikka_Masala.jpg?width=900"
+];
+const recipes=[
+{id:"R001",name:"Paneer Butter Masala",cuisine:"Indian",meal:"Dinner",time:25,servings:3,rating:4.6,diet:"Vegetarian",budget:200,tags:["Vegetarian","High Protein"],img:imgs[0],desc:"Rich & creamy restaurant-style paneer butter masala you can easily make at home.",ings:[["Paneer",1,120,"packet"],["Tomato",4,35,"medium"],["Onion",2,25,"medium"],["Butter",1,55,"100 g"],["Fresh Cream",1,45,"100 ml"],["Garam Masala",1,40,"100 g"]],steps:["Cut paneer into cubes.","Prepare tomato and onion gravy.","Add butter and spices.","Add paneer and simmer.","Finish with fresh cream."]},
+{id:"R002",name:"Veg Fried Rice",cuisine:"Chinese",meal:"Lunch",time:20,servings:2,rating:4.4,diet:"Vegetarian",budget:200,tags:["Vegetarian","Low Calorie"],img:imgs[1],desc:"Quick vegetable fried rice with colourful vegetables and aromatic seasoning.",ings:[["Rice",2,60,"cups"],["Carrot",2,30,"pcs"],["Capsicum",1,50,"pcs"],["Onion",1,25,"pcs"],["Soy Sauce",1,45,"bottle"]],steps:["Cook rice.","Chop vegetables.","Stir-fry vegetables.","Add rice and sauce.","Toss on high heat."]},
+{id:"R003",name:"Kadai Paneer",cuisine:"Indian",meal:"Dinner",time:35,servings:4,rating:4.5,diet:"Vegetarian",budget:250,tags:["Vegetarian","High Protein"],img:imgs[2],desc:"Spicy kadai paneer packed with capsicum, onion and roasted spices.",ings:[["Paneer",1,120,"packet"],["Capsicum",2,50,"pcs"],["Onion",2,25,"pcs"],["Tomato",3,35,"pcs"],["Kadai Masala",1,50,"pack"]],steps:["Roast spices.","Prepare gravy.","Add capsicum and onion.","Add paneer.","Simmer and serve."]},
+{id:"R004",name:"Paneer Bhurji",cuisine:"Indian",meal:"Breakfast",time:15,servings:2,rating:4.5,diet:"Vegetarian",budget:180,tags:["Vegetarian","High Protein"],img:imgs[3],desc:"Fast scrambled paneer with onion, tomato and spices.",ings:[["Paneer",1,120,"packet"],["Onion",1,25,"pcs"],["Tomato",2,35,"pcs"],["Capsicum",1,50,"pcs"]],steps:["Crumble paneer.","Sauté vegetables.","Add spices.","Mix paneer.","Cook for 5 minutes."]},
+{id:"R005",name:"Fresh Veg Salad",cuisine:"Healthy",meal:"Snacks",time:10,servings:1,rating:4.3,diet:"Vegetarian",budget:150,tags:["Vegetarian","Vegan","Low Calorie","High Fibre"],img:imgs[4],desc:"Fresh crunchy vegetables for a light and healthy meal.",ings:[["Tomato",1,35,"pcs"],["Onion",1,25,"pcs"],["Capsicum",1,50,"pcs"],["Lemon",1,10,"pcs"]],steps:["Wash vegetables.","Chop evenly.","Add lemon.","Season and toss."]},
+{id:"R006",name:"Dal Tadka",cuisine:"Indian",meal:"Dinner",time:30,servings:3,rating:4.7,diet:"Vegetarian",budget:180,tags:["Vegetarian","High Fibre","Gluten-free"],img:imgs[5],desc:"Comforting yellow dal finished with a fragrant tempering.",ings:[["Toor Dal",2,90,"cups"],["Tomato",2,35,"pcs"],["Onion",1,25,"pcs"],["Butter",1,55,"100 g"]],steps:["Pressure cook dal.","Prepare onion-tomato base.","Add cooked dal.","Prepare tadka.","Pour over dal."]},
+{id:"R007",name:"Butter Chicken",cuisine:"Indian",meal:"Dinner",time:35,servings:3,rating:4.7,diet:"Non-Vegetarian",budget:280,tags:["Non-Vegetarian","High Protein"],img:imgs[6],desc:"Creamy North Indian butter chicken with tender chicken in a rich tomato gravy.",ings:[["Chicken",500,220,"g"],["Tomato",4,35,"medium"],["Butter",2,55,"tbsp"],["Fresh Cream",1,45,"100 ml"],["Garam Masala",1,40,"100 g"],["Ginger Garlic Paste",1,35,"tbsp"]],steps:["Marinate the chicken.","Cook chicken until lightly browned.","Prepare tomato-butter gravy.","Add chicken and spices.","Finish with cream and serve."]},
+{id:"R008",name:"Chicken Biryani",cuisine:"Indian",meal:"Lunch",time:45,servings:4,rating:4.8,diet:"Non-Vegetarian",budget:320,tags:["Non-Vegetarian","High Protein"],img:imgs[7],desc:"Fragrant basmati rice layered with spiced chicken and aromatic herbs.",ings:[["Chicken",500,220,"g"],["Basmati Rice",2,120,"cups"],["Onion",2,25,"medium"],["Curd",200,40,"g"],["Biryani Masala",1,60,"pack"],["Mint",1,20,"bunch"]],steps:["Marinate chicken with curd and spices.","Part-cook basmati rice.","Cook chicken masala.","Layer rice and chicken.","Dum cook and serve hot."]},
+{id:"R009",name:"Chicken Tikka Masala",cuisine:"Indian",meal:"Dinner",time:40,servings:3,rating:4.6,diet:"Non-Vegetarian",budget:300,tags:["Non-Vegetarian","High Protein"],img:imgs[8],desc:"Grilled chicken pieces simmered in a creamy spiced tomato sauce.",ings:[["Chicken",400,180,"g"],["Tomato",4,35,"medium"],["Onion",2,25,"medium"],["Fresh Cream",1,45,"100 ml"],["Yogurt",100,25,"g"],["Garam Masala",1,40,"100 g"]],steps:["Marinate chicken in yogurt and spices.","Grill or pan-sear chicken.","Prepare spiced tomato-onion sauce.","Add chicken and simmer.","Finish with cream and garam masala."]}
+];
+let pantry=JSON.parse(localStorage.getItem("cooklyPantry")||"null")||[
+{name:"Tomato",qty:4,unit:"pcs",expiry:"2026-08-25"}, {name:"Onion",qty:2,unit:"pcs",expiry:"2026-08-27"},
+{name:"Paneer",qty:200,unit:"g",expiry:"2026-08-28"}, {name:"Butter",qty:100,unit:"g",expiry:"2026-09-01"}
+];
+let cart=JSON.parse(localStorage.getItem("cooklyCart")||"null")||[];
+let meals=JSON.parse(localStorage.getItem("cooklyMeals")||"null")||[
+{date:"25 Aug",meal:"Lunch",recipe:"Veg Fried Rice"},{date:"25 Aug",meal:"Dinner",recipe:"Paneer Butter Masala"}
+];
+let selectedRecipe=recipes[0];
+let selectedServings=selectedRecipe.servings;
+
+function save(){localStorage.setItem("cooklyPantry",JSON.stringify(pantry));localStorage.setItem("cooklyCart",JSON.stringify(cart));localStorage.setItem("cooklyMeals",JSON.stringify(meals));updateCartCount()}
+function updateCartCount(){document.getElementById("cartCount").textContent=cart.reduce((a,b)=>a+b.qty,0)}
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.page===id));
+ window.scrollTo({top:0,behavior:"smooth"});
+ if(id==="home")renderGroceryHome(); if(id==="search")renderSearch(); if(id==="cart")renderCart(); if(id==="cook")renderCook(); if(id==="pantry")renderPantry(); if(id==="meal")renderMeals(); if(id==="orders"){}
+}
+function recipeCard(r){return `<div class="card" onclick="openRecipe('${r.id}')"><div class="food" style="background-image:url('${r.img}')"><span class="badge">⏱ ${r.time} min</span><span class="badge" style="margin-left:4px">${r.diet==="Non-Vegetarian"?"🍗 Non-Veg":"🌿 Veg"}</span><button class="heart" onclick="event.stopPropagation();alert('Saved to favourites')">♡</button></div><div class="cardbody"><h4>${r.name}</h4><div class="meta">${r.meal} · ${r.servings} servings · ⭐ ${r.rating}</div></div></div>`}
+const groceryCategories=[["🥦","Fruits & Vegetables"],["🥛","Dairy, Bread & Eggs"],["🍟","Snacks & Munchies"],["🥤","Beverages"],["🛒","Staples"],["🧴","Personal Care"],["🧹","Cleaning Essentials"],["🍼","Baby Care"],["🍗","Eggs, Meat & Fish"],["🪴","Flowers & Plants"],["🐾","Pet Care"],["•••","View All"]];
+const groceryProducts=[["🍌","Banana Robusta","500 g",42],["🍅","Tomato","500 g",21],["🥛","Amul Taaza Milk","500 ml",27],["🧅","Onion","1 kg",25],["🥔","Potato","1 kg",28],["🥕","Carrot","500 g",35],["🥒","Cucumber","500 g",30],["🫑","Capsicum","500 g",50],["🥬","Spinach","1 bunch",25]];
+function renderGroceryHome(){
+ document.getElementById("groceryCategories").innerHTML=groceryCategories.map(x=>`<button class="grocery-cat" onclick="alert('${x[1]}')"><span>${x[0]}</span>${x[1]}</button>`).join("");
+ renderGroceryProducts();
+ document.getElementById("fruitProducts").innerHTML=groceryProducts.slice(0,6).map(groceryCard).join("");
+}
+function groceryCard(x){return `<div class="product-card"><div class="product-img">${x[0]}</div><b>${x[1]}</b><small>${x[2]}</small><small>₹${x[3]}</small><button onclick="event.stopPropagation();addToCart('${x[1]}',${x[3]},'${x[2]}')">Add</button></div>`}
+function renderGroceryProducts(){
+ const q=(document.getElementById("grocerySearch")?.value||"").toLowerCase();
+ const list=groceryProducts.filter(x=>!q||x[1].toLowerCase().includes(q));
+ document.getElementById("groceryProducts").innerHTML=list.map(groceryCard).join("");
+}
+let recipeFilter="All",recipeCuisine="All";
+function setRecipeFilter(f){recipeFilter=f;recipeCuisine="All";renderSearch()}
+function setRecipeCuisine(c){recipeCuisine=c;recipeFilter="All";renderSearch()}
+function recipeMatches(r){
+ if(recipeFilter==="Vegetarian")return r.diet==="Vegetarian";
+ if(recipeFilter==="Non-Veg")return r.diet==="Non-Vegetarian";
+ if(recipeFilter==="Under 20 mins")return r.time<=20;
+ if(recipeFilter==="High Protein")return (r.tags||[]).includes("High Protein");
+ if(recipeCuisine!=="All")return r.cuisine===recipeCuisine;
+ return true;
+}
+function renderSearch(){
+ let q=(document.getElementById("searchInput")?.value||"").toLowerCase();
+ let list=recipes.filter(r=>(!q||(`${r.name} ${r.cuisine} ${r.meal} ${r.diet}`).toLowerCase().includes(q))&&recipeMatches(r));
+ document.getElementById("recipeFilters").innerHTML=["All","Vegetarian","Non-Veg","Under 20 mins","High Protein"].map(x=>`<button class="${recipeFilter===x?"active":""}" onclick="setRecipeFilter('${x}')">${x}</button>`).join("");
+ document.getElementById("searchRecipes").innerHTML=list.length?list.slice(0,4).map(recipeCard).join(""):`<div class="empty" style="grid-column:1/-1">No recipes found.<br>Try another filter.</div>`;
+ document.getElementById("quickRecipes").innerHTML=recipes.filter(r=>r.time<=20).slice(0,4).map(recipeCard).join("");
+ const cuisines=[["🇮🇳","Indian"],["🇮🇹","Italian"],["🥢","Chinese"],["🌮","Mexican"],["🍜","Thai"],["🌎","Continental"]];
+ document.getElementById("cuisineGrid").innerHTML=cuisines.map(x=>`<button class="cuisine-btn ${recipeCuisine===x[1]?"active":""}" onclick="setRecipeCuisine('${x[1]}')"><span>${x[0]}</span>${x[1]}</button>`).join("");
+}
+function openRecipe(id){
+ selectedRecipe=recipes.find(r=>r.id===id)||recipes[0];
+ selectedServings=selectedRecipe.servings;
+ document.getElementById("recipeContent").innerHTML=`
+ <div class="recipe-hero" style="background-image:url('${selectedRecipe.img}')"><button class="back" onclick="showPage('home')">‹</button></div>
+ <div class="recipe-info"><h1>${selectedRecipe.name}</h1><div class="serving-control"><b>Serves</b><button onclick="changeServings(-1)">−</button><span id="servingValue">${selectedServings}</span><button onclick="changeServings(1)">+</button></div><div class="stats"><span class="stat">⏱ ${selectedRecipe.time} mins</span><span class="stat">👥 ${selectedRecipe.servings} servings</span><span class="stat">⭐ ${selectedRecipe.rating}</span><span class="stat">${selectedRecipe.cuisine}</span></div>
+ <p style="color:var(--muted);font-size:13px;line-height:1.5">${selectedRecipe.desc}</p>
+ <div class="ingredients"><h3>Ingredients</h3>${selectedRecipe.ings.map(x=>`<div class="ing"><span>🥣 ${x[0]}</span><b>${scaledQty(x[1])} ${x[3]}</b></div>`).join("")}</div>
+ <div class="steps"><h3>Cooking Steps</h3>${selectedRecipe.steps.map((x,i)=>`<div class="ing"><span><b>${i+1}.</b> ${x}</span></div>`).join("")}</div>
+ <button class="primary" onclick="openAddCart()">Add ingredients to cart · ₹${selectedRecipe.ings.reduce((s,x)=>s+x[2],0)}</button></div>`;
+ showPage("recipe");
+}
+function openAddCart(){
+ let have=selectedRecipe.ings.filter(x=>pantry.some(p=>p.name===x[0])).map(x=>x[0]);
+ document.getElementById("ingredientCompare").innerHTML=`<div class="notice">✓ Select only the ingredients you need. Uncheck anything you already have.</div><div class="smalltitle">Ingredients needed</div><div class="list">${selectedRecipe.ings.map(x=>{const already=have.includes(x[0]);return `<label class="checkrow"><input type="checkbox" ${already?"":"checked"} data-recipe-ing="${x[0]}" data-price="${x[2]}" data-unit="${x[3]}" data-qty="${x[1]}"><div class="rowmain"><b>${x[0]}</b><small>${x[1]} ${x[3]} ${already?"· Already in kitchen":""}</small></div><b>₹${x[2]}</b></label>`}).join("")}</div><button class="primary" onclick="addSelectedIngredients()">Add selected ingredients to cart</button><button class="secondary" onclick="showPage('smartcart')">Review smart pack recommendations</button>`; showPage("addcart");
+}
+function addSelectedIngredients(){document.querySelectorAll('[data-recipe-ing]').forEach(cb=>{if(cb.checked){const name=cb.dataset.recipeIng,price=Number(cb.dataset.price),unit=cb.dataset.unit,qty=Number(cb.dataset.qty||1);let c=cart.find(i=>i.name===name);if(c)c.qty+=qty;else cart.push({name,price,unit,qty})}});save();showPage("cart")}
+function addToCart(name,price,unit){
+ let item=cart.find(x=>x.name===name); if(item)item.qty++; else cart.push({name,price,unit,qty:1}); save(); renderCart();
+}
+function addMissingAndOpenCart(){
+ selectedRecipe.ings.forEach(x=>{if(!pantry.some(p=>p.name===x[0])){let item=cart.find(c=>c.name===x[0]);if(item)item.qty++;else cart.push({name:x[0],price:x[2],unit:x[3],qty:1})}});
+ save();showPage("cart");
+}
+function renderCart(){
+ document.getElementById("cartItemsTitle").textContent=`(${cart.reduce((a,b)=>a+b.qty,0)} items)`;
+ let list=document.getElementById("cartList");
+ if(!cart.length){list.innerHTML='<div class="empty">Your cart is empty.<br>Add ingredients from a recipe.</div>';document.getElementById("cartSummary").innerHTML="";return}
+ list.innerHTML=`<div class="list">${cart.map((x,i)=>`<div class="row"><div class="thumb" style="background-image:url('${imgs[i%imgs.length]}')"></div><div class="rowmain"><b>${x.name}</b><small>${x.unit} · ₹${x.price} each</small></div><div><div class="qty"><button onclick="changeQty(${i},-1)">−</button><b>${x.qty}</b><button onclick="changeQty(${i},1)">+</button></div><button class="remove" onclick="removeCart(${i})">Remove</button></div></div>`).join("")}</div>`;
+ let total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+ document.getElementById("cartSummary").innerHTML=`<div class="totalbox"><div class="totalrow"><span>Item Total</span><b>₹${total}</b></div><div class="totalrow" style="color:var(--green)"><span>Savings (from your kitchen)</span><b>− ₹${Math.round(total*.15)}</b></div><div class="totalrow"><span>Delivery Fee</span><b style="color:var(--green)">FREE</b></div><div class="totalrow final"><span>To Pay</span><b>₹${Math.max(0,total-Math.round(total*.15))}</b></div><button class="primary" onclick="placeOrder()">Place Order →</button></div>`;
+}
+function changeQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);save();renderCart()}
+function removeCart(i){cart.splice(i,1);save();renderCart()}
+function placeOrder(){showPage("orders");document.getElementById("eta").textContent="8 mins";alert("Order placed successfully!")}
+function renderCook(){
+ document.getElementById("pantryChips").innerHTML=pantry.map(p=>`<span class="chip active">${p.name}</span>`).join("");
+ let available=new Set(pantry.map(p=>p.name));
+ document.getElementById("cookList").innerHTML=recipes.map(r=>{let missing=r.ings.filter(x=>!available.has(x[0])).length;return `<div class="row" onclick="openRecipe('${r.id}')"><div class="thumb" style="background-image:url('${r.img}')"></div><div class="rowmain"><b>${r.name}</b><small>${r.time} mins · ${missing===0?"You can make this now!":`Needs ${missing} more ingredient${missing>1?"s":""}`}</small></div><span style="color:var(--green);font-size:22px">+</span></div>`}).join("");
+}
+function renderPantry(){
+ let soon=pantry.filter(p=>{let d=(new Date(p.expiry)-new Date())/86400000;return d<=3});
+ document.getElementById("expiringList").innerHTML=soon.length?soon.map(p=>`<div class="row"><div class="rowmain"><b>🍅 ${p.name}</b><small>Expires on ${p.expiry}</small></div><span style="color:#d88a18">⚠</span></div>`).join(""):'<div class="notice">✓ Nothing is expiring soon.</div>';
+ document.getElementById("pantryList").innerHTML=pantry.map((p,i)=>`<div class="row"><div class="rowmain"><b>${p.name}</b><small>${p.qty} ${p.unit} · Expires ${p.expiry}</small></div><button class="remove" onclick="deletePantry(${i})">Delete</button></div>`).join("");
+}
+function openPantryForm(){document.getElementById("pantryForm").innerHTML=`<div class="form" style="margin-top:12px"><h3>Add ingredient</h3><div class="field"><label>INGREDIENT</label><input id="pname" placeholder="e.g. Potato"></div><div class="field"><label>QUANTITY</label><input id="pqty" type="number" value="1"></div><div class="field"><label>UNIT</label><input id="punit" value="pcs"></div><div class="field"><label>EXPIRY DATE</label><input id="pexp" type="date"></div><button class="primary" onclick="savePantry()">Add to My Kitchen</button></div>`}
+function savePantry(){let n=document.getElementById("pname").value;if(!n)return alert("Enter an ingredient.");pantry.push({name:n,qty:Number(document.getElementById("pqty").value||1),unit:document.getElementById("punit").value,expiry:document.getElementById("pexp").value||"2026-09-01"});save();document.getElementById("pantryForm").innerHTML="";renderPantry()}
+function deletePantry(i){pantry.splice(i,1);save();renderPantry()}
+function renderMeals(){
+ document.getElementById("calendar").innerHTML=["Mon 24","Tue 25","Wed 26","Thu 27","Fri 28","Sat 29","Sun 30"].map((d,i)=>`<div class="day ${i===1?"active":""}">${d.split(" ")[0]}<br><b>${d.split(" ")[1]}</b></div>`).join("");
+ document.getElementById("mealList").innerHTML=meals.map(m=>{let r=recipes.find(x=>x.name===m.recipe);return `<div class="row"><div class="thumb" style="background-image:url('${r?.img||imgs[0]}')"></div><div class="rowmain"><b>${m.meal}</b><small>${m.recipe} · ${r?.time||20} mins</small></div><span style="color:var(--green)">✓</span></div>`}).join("");
+ let missing=new Set(); meals.forEach(m=>{let r=recipes.find(x=>x.name===m.recipe);r?.ings.forEach(x=>{if(!pantry.some(p=>p.name===x[0]))missing.add(x[0])})});
+ document.getElementById("mealMissing").textContent=`Missing ingredients for the plan: ${missing.size} items · Add them all to your cart.`;
+}
+function openMealForm(){document.getElementById("mealForm").innerHTML=`<div class="form" style="margin-top:12px"><h3>Add meal</h3><div class="field"><label>DATE</label><input id="mdate" type="date"></div><div class="field"><label>MEAL TYPE</label><select id="mtype"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snacks</option></select></div><div class="field"><label>RECIPE</label><select id="mrecipe">${recipes.map(r=>`<option>${r.name}</option>`).join("")}</select></div><button class="primary" onclick="saveMeal()">Add to plan</button></div>`}
+function saveMeal(){let d=document.getElementById("mdate").value||"26 Aug";meals.push({date:d,meal:document.getElementById("mtype").value,recipe:document.getElementById("mrecipe").value});save();document.getElementById("mealForm").innerHTML="";renderMeals()}
+function addMealIngredients(){let available=new Set(pantry.map(p=>p.name));meals.forEach(m=>{let r=recipes.find(x=>x.name===m.recipe);r?.ings.forEach(x=>{if(!available.has(x[0])){let c=cart.find(i=>i.name===x[0]);if(c)c.qty++;else cart.push({name:x[0],price:x[2],unit:x[3],qty:1})}})});save();showPage("cart")}
+let manualIngredients=JSON.parse(localStorage.getItem("cooklyManualIngredients")||"[]");
+renderGroceryHome();renderSearch();renderManualIngredients();renderCart();renderCook();renderPantry();renderMeals();updateCartCount();
+function renderManualIngredients(){const el=document.getElementById("manualIngredients");if(el)el.innerHTML=manualIngredients.map((x,i)=>`<span class="manual-tag">✓ ${x} <button style="border:0;background:none;color:inherit" onclick="manualIngredients.splice(${i},1);renderManualIngredients()">×</button></span>`).join("")}
+function addManualIngredient(){const el=document.getElementById("manualIngredient"),v=el.value.trim();if(!v)return;if(!manualIngredients.some(x=>x.toLowerCase()===v.toLowerCase()))manualIngredients.push(v);el.value="";localStorage.setItem("cooklyManualIngredients",JSON.stringify(manualIngredients));renderManualIngredients()}
+function findRecipesFromManual(){if(!manualIngredients.length)return alert("Add at least one ingredient.");const set=new Set(manualIngredients.map(x=>x.toLowerCase()));const matches=recipes.filter(r=>r.ings.some(x=>set.has(x[0].toLowerCase())));document.getElementById("fridgeResult").innerHTML=`<div class="notice">✓ Recipes matched to your added ingredients.</div><div class="list">${matches.length?matches.map(r=>`<div class="row" onclick="openRecipe('${r.id}')"><div class="thumb" style="background-image:url('${r.img}')"></div><div class="rowmain"><b>${r.name}</b><small>Uses ingredients you added</small></div><span>›</span></div>`).join(""):'<div class="empty">No matching recipes found.</div>'}</div>`}
+function changeServings(d){selectedServings=Math.max(1,selectedServings+d);const v=document.getElementById("servingValue");if(v)v.textContent=selectedServings;const box=document.querySelector("#recipeContent .ingredients");if(box){box.innerHTML="<h3>Ingredients</h3>"+selectedRecipe.ings.map(x=>`<div class="ing"><span>🥣 ${x[0]}</span><b>${scaledQty(x[1])} ${x[3]}</b></div>`).join("")}}
+function scaledQty(q){const base=selectedRecipe.servings;const f=selectedServings/base;const n=Math.round(q*f*10)/10;return Number.isInteger(n)?n:n.toFixed(1)}
+let selectedHealth="All";
+function scanFridge(input){if(!input.files[0])return;const p=document.getElementById("fridgePreview");p.src=URL.createObjectURL(input.files[0]);p.style.display="block";const d=["Spinach","Tomato","Paneer","Milk","Capsicum"];document.getElementById("fridgeResult").innerHTML=`<div class="notice">✓ AI scan complete — 5 ingredients detected.</div><div class="smalltitle">You have</div><div class="chips">${d.map(x=>`<span class="chip active">✓ ${x}</span>`).join("")}</div><div class="section-head"><h3>Recommended recipes</h3></div><div class="list">${recipes.slice(0,3).map(r=>`<div class="row" onclick="openRecipe('${r.id}')"><div class="thumb" style="background-image:url('${r.img}')"></div><div class="rowmain"><b>${r.name}</b><small>Based on detected ingredients</small></div><span>›</span></div>`).join("")}</div>`}function renderTimeRecipes(){const n=Number(document.getElementById("timeSlider")?.value||15);document.getElementById("timeValue").textContent=n;const l=recipes.filter(r=>r.time<=n);document.getElementById("timeResults").innerHTML=l.length?l.map(r=>`<div class="row" onclick="openRecipe('${r.id}')"><div class="thumb" style="background-image:url('${r.img}')"></div><div class="rowmain"><b>${r.name}</b><small>${r.time} mins · ⭐ ${r.rating}</small></div><button class="cooknow">Cook Now</button></div>`).join(""):`<div class="empty">No recipes within ${n} minutes.</div>`}function setHealth(v,e){
+  selectedHealth=v;
+  document.querySelectorAll("#healthButtons button").forEach(x=>x.classList.remove("active"));
+  if(e)e.classList.add("active");
+  renderHealth();
+}
+function renderHealth(){
+  const filters={
+    "All":()=>true,
+    "High Protein":r=>(r.tags||[]).includes("High Protein"),
+    "Low Calorie":r=>(r.tags||[]).includes("Low Calorie"),
+    "Vegetarian":r=>r.diet==="Vegetarian",
+    "Vegan":r=>(r.tags||[]).includes("Vegan"),
+    "High Fibre":r=>(r.tags||[]).includes("High Fibre"),
+    "Low Sugar":r=>(r.tags||[]).includes("Low Sugar"),
+    "Jain":r=>(r.tags||[]).includes("Jain"),
+    "Gluten-free":r=>(r.tags||[]).includes("Gluten-free")
+  };
+  const list=recipes.filter(filters[selectedHealth]||filters["All"]);
+  const el=document.getElementById("healthResults");
+  if(!el)return;
+  el.innerHTML=list.length
+    ? list.map(r=>`<div class="row" onclick="openRecipe('${r.id}')"><div class="thumb" style="background-image:url('${r.img}')"></div><div class="rowmain"><b>${r.name}</b><small>${selectedHealth} · suitable for this prototype filter</small></div><span>›</span></div>`).join("")
+    : `<div class="empty">No recipes found for ${selectedHealth}.<br>Try another option.</div>`;
+}function initFamily(){document.getElementById("familyRecipe").innerHTML=recipes.map(r=>`<option value="${r.id}">${r.name}</option>`).join("");renderFamily()}function renderFamily(){const r=recipes.find(x=>x.id===document.getElementById("familyRecipe").value)||recipes[0],p=Math.max(1,Number(document.getElementById("familyPeople").value||5)),f=p/r.servings;document.getElementById("familyResults").innerHTML=r.ings.map(x=>{const q=Math.ceil(x[1]*f*10)/10;return `<div class="family-item"><b>${x[0]}</b><small>Original: ${x[1]} ${x[3]}</small><div style="font-size:18px;font-weight:800;color:var(--green);margin-top:4px">${q} ${x[3]}</div></div>`}).join("")}function familyAddToCart(){const r=recipes.find(x=>x.id===document.getElementById("familyRecipe").value)||recipes[0],p=Math.max(1,Number(document.getElementById("familyPeople").value||5)),f=p/r.servings;r.ings.forEach(x=>{const q=Math.max(1,Math.ceil(x[1]*f)),c=cart.find(i=>i.name===x[0]);if(c)c.qty+=q;else cart.push({name:x[0],price:x[2],unit:x[3],qty:q})});save();showPage("cart")}const packMap={Paneer:["200 g","200 g",120],Tomato:["4 pcs","500 g",35],Onion:["2 pcs","500 g",25],Butter:["50 g","100 g",55],"Fresh Cream":["100 ml","200 ml",45],"Garam Masala":["1 tbsp","100 g",40],Capsicum:["1 pc","500 g",50],Rice:["2 cups","1 kg",80]};function renderSmartCart(){const s=cart.length?cart:selectedRecipe.ings.map(x=>({name:x[0],qty:1,price:x[2],unit:x[3]}));document.getElementById("smartCartResults").innerHTML=s.map(x=>{const p=packMap[x.name]||[x.unit,"1 pack",x.price];return `<div class="row"><div class="rowmain"><b>${x.name}</b><small>You need: ${p[0]}</small><span class="pack">Recommended pack: ${p[1]} · ₹${p[2]}</span></div><b>₹${p[2]}</b></div>`}).join("")}let demoReelRecipe=null;function extractReel(){const u=document.getElementById("reelUrl").value.trim();if(!u)return alert("Paste a Reel or Instagram URL first.");demoReelRecipe=recipes[1];const r=demoReelRecipe;document.getElementById("reelResult").innerHTML=`<div class="notice">✓ Recipe extracted from Reel (demo mode).</div><div class="row"><div class="thumb" style="background-image:url('${r.img}')"></div><div class="rowmain"><b>${r.name}</b><small>20 mins · 2 servings</small></div></div><div class="section-head"><h3>Extracted ingredients</h3></div><div class="list">${r.ings.map(x=>`<label class="checkrow"><input type="checkbox" checked data-reel="${x[0]}"><div class="rowmain"><b>${x[0]}</b><small>${x[1]} ${x[3]}</small></div></label>`).join("")}</div><button class="primary" onclick="addReelIngredients()">Create grocery cart →</button>`}function addReelIngredients(){const r=demoReelRecipe||recipes[1];document.querySelectorAll('[data-reel]').forEach(cb=>{if(cb.checked){const x=r.ings.find(i=>i[0]===cb.dataset.reel);let c=cart.find(i=>i.name===x[0]);if(c)c.qty++;else cart.push({name:x[0],price:x[2],unit:x[3],qty:1})}});save();showPage("cart")}const baseShowPage=showPage;showPage=function(id){baseShowPage(id);if(id==="time")renderTimeRecipes();if(id==="health")renderHealth();if(id==="family")initFamily();if(id==="smartcart")renderSmartCart()};renderTimeRecipes();renderHealth();initFamily();renderSmartCart();function toggleTheme(){document.documentElement.classList.toggle("dark");const isDark=document.documentElement.classList.contains("dark");localStorage.setItem("cooklyTheme",isDark?"dark":"light");document.getElementById("themeToggle").textContent=isDark?"🌙":"☀️"}
+(function(){if(localStorage.getItem("cooklyTheme")==="dark"){document.documentElement.classList.add("dark");const b=document.getElementById("themeToggle");if(b)b.textContent="🌙"}})();
+</script>
+
+
+<style id="health-click-fix">
+#healthButtons,
+#healthButtons button{
+  pointer-events:auto !important;
+}
+#healthButtons button{
+  cursor:pointer;
+  touch-action:manipulation;
+}
+</style>
+<script id="health-clickable-final-fix">
+document.addEventListener("DOMContentLoaded", function(){
+  const map={
+    "All":"All",
+    "High protein":"High Protein",
+    "Low calorie":"Low Calorie",
+    "Vegetarian":"Vegetarian",
+    "Vegan":"Vegan",
+    "High fibre":"High Fibre",
+    "Low sugar":"Low Sugar",
+    "Jain":"Jain",
+    "Gluten-free":"Gluten-free"
+  };
+  const box=document.getElementById("healthButtons");
+  if(!box)return;
+
+  box.addEventListener("click",function(e){
+    const btn=e.target.closest("button");
+    if(!btn)return;
+    e.preventDefault();
+    const value=map[btn.textContent.trim()];
+    if(!value)return;
+
+    selectedHealth=value;
+    box.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===btn));
+    renderHealth();
+  });
+
+  renderHealth();
+});
+</script>
+</body>
+</html>
